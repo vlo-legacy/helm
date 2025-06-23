@@ -1,0 +1,423 @@
+# VLO CMS Service Deployment
+{{- if .Values.vloCmsService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloCmsService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloCmsService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloCmsService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloCmsService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloCmsService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloCmsService.image.repository }}:{{ .Values.vloCmsService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloCmsService.service.targetPort }}
+          protocol: TCP
+        env:
+        {{- include "vlo-services.springEnv" (dict "serverPort" .Values.vloCmsService.config.serverPort "contextPath" .Values.vloCmsService.config.contextPath "database" .Values.vloCmsService.config.database "Values" .Values) | nindent 8 }}
+        {{- include "vlo-services.kafkaEnv" . | nindent 8 }}
+        - name: SPRING_KAFKA_TOPIC-LOG
+          value: {{ .Values.vloCmsService.config.kafka.topicLog | quote }}
+        - name: SPRING_KAFKA_TOPIC-MAIL
+          value: {{ .Values.vloCmsService.config.kafka.topicMail | quote }}
+        - name: SPRING_MAIN_ALLOW-CIRCULAR-REFERENCES
+          value: "true"
+        - name: MANAGEMENT_HEALTH_RABBIT_ENABLED
+          value: "true"
+        - name: APP_EMAIL_USE-KAFKA
+          value: {{ .Values.vloCmsService.config.email.useKafka | quote }}
+        resources:
+          {{- toYaml .Values.vloCmsService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /cms/actuator/health
+            port: {{ .Values.vloCmsService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /cms/actuator/health
+            port: {{ .Values.vloCmsService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO Contact Service Deployment
+{{- if .Values.vloContactService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloContactService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloContactService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloContactService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloContactService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloContactService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloContactService.image.repository }}:{{ .Values.vloContactService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloContactService.service.targetPort }}
+          protocol: TCP
+        env:
+        {{- include "vlo-services.springEnv" (dict "serverPort" .Values.vloContactService.config.serverPort "contextPath" .Values.vloContactService.config.contextPath "database" .Values.vloContactService.config.database "Values" .Values) | nindent 8 }}
+        {{- include "vlo-services.kafkaEnv" . | nindent 8 }}
+        {{- include "vlo-services.redisEnv" . | nindent 8 }}
+        {{- include "vlo-services.minioEnv" . | nindent 8 }}
+        {{- include "vlo-services.servicesEnv" . | nindent 8 }}
+        - name: SPRING_RABBITMQ_HOST
+          value: {{ .Values.commonConfig.rabbitmq.host | quote }}
+        - name: SPRING_RABBITMQ_PORT
+          value: {{ .Values.commonConfig.rabbitmq.port | quote }}
+        - name: SPRING_RABBITMQ_USERNAME
+          value: {{ .Values.commonConfig.rabbitmq.username | quote }}
+        - name: SPRING_RABBITMQ_PASSWORD
+          value: {{ .Values.commonConfig.rabbitmq.password | quote }}
+        - name: SPRING_REDIS_TTL
+          value: {{ .Values.commonConfig.redis.ttl | quote }}
+        - name: SPRING_CACHE_TYPE
+          value: {{ .Values.vloContactService.config.cache.type | quote }}
+        - name: MANAGEMENT_HEALTH_RABBIT_ENABLED
+          value: "true"
+        - name: KAFKA_TOPIC_ACTION-LOG
+          value: {{ .Values.vloContactService.config.kafka.topicActionLog | quote }}
+        - name: FILE_ENDPOINT
+          value: {{ .Values.vloContactService.config.file.endpoint | quote }}
+        resources:
+          {{- toYaml .Values.vloContactService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /contacts/actuator/health
+            port: {{ .Values.vloContactService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /contacts/actuator/health
+            port: {{ .Values.vloContactService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO Hit Rate Service Deployment
+{{- if .Values.vloHitRateService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloHitRateService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloHitRateService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloHitRateService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloHitRateService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloHitRateService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloHitRateService.image.repository }}:{{ .Values.vloHitRateService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloHitRateService.service.targetPort }}
+          protocol: TCP
+        env:
+        {{- include "vlo-services.springEnv" (dict "serverPort" .Values.vloHitRateService.config.serverPort "database" .Values.vloHitRateService.config.database "Values" .Values) | nindent 8 }}
+        {{- include "vlo-services.kafkaEnv" . | nindent 8 }}
+        {{- include "vlo-services.minioEnv" . | nindent 8 }}
+        {{- include "vlo-services.servicesEnv" . | nindent 8 }}
+        - name: SECURITY_AUTHENTICATION_UNSECURE_PATHS
+          value: {{ .Values.vloHitRateService.config.security.unsecurePaths | quote }}
+        - name: SECURITY_AUTHORIZATION_URL
+          value: {{ .Values.vloHitRateService.config.security.authorizationUrl | quote }}
+        - name: APP_SERVICES_ORY-SERVICE_URL
+          value: {{ .Values.vloHitRateService.config.ory.url | quote }}
+        - name: APP_SERVICES_ORY-SERVICE-PRIVATE_URL
+          value: {{ .Values.vloHitRateService.config.ory.privateUrl | quote }}
+        - name: APP_SERVICES_ORY-SERVICE_JWT-SECRET
+          value: {{ .Values.vloHitRateService.config.ory.jwtSecret | quote }}
+        - name: KAFKA_TOPIC_ACTION-LOG
+          value: {{ .Values.vloHitRateService.config.kafka.topicActionLog | quote }}
+        resources:
+          {{- toYaml .Values.vloHitRateService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloHitRateService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloHitRateService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO Logging Service Deployment
+{{- if .Values.vloLoggingService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloLoggingService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloLoggingService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloLoggingService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloLoggingService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloLoggingService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloLoggingService.image.repository }}:{{ .Values.vloLoggingService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloLoggingService.service.targetPort }}
+          protocol: TCP
+        env:
+        {{- include "vlo-services.springEnv" (dict "serverPort" .Values.vloLoggingService.config.serverPort "database" .Values.vloLoggingService.config.database "Values" .Values) | nindent 8 }}
+        {{- include "vlo-services.kafkaEnv" . | nindent 8 }}
+        - name: SPRING_MAIN_ALLOW-CIRCULAR-REFERENCES
+          value: "true"
+        - name: KAFKA_TOPIC_ACTION-LOG
+          value: {{ .Values.vloLoggingService.config.kafka.topicActionLog | quote }}
+        - name: KAFKA_GROUP_LOG-GROUP
+          value: {{ .Values.vloLoggingService.config.kafka.groupLogGroup | quote }}
+        resources:
+          {{- toYaml .Values.vloLoggingService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloLoggingService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloLoggingService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO Search Service Deployment
+{{- if .Values.vloSearchService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloSearchService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloSearchService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloSearchService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloSearchService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloSearchService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloSearchService.image.repository }}:{{ .Values.vloSearchService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloSearchService.service.targetPort }}
+          protocol: TCP
+        env:
+        - name: PORT
+          value: {{ .Values.vloSearchService.config.port | quote }}
+        - name: REDIS_ADDR
+          value: "{{ .Values.commonConfig.redis.host }}:{{ .Values.commonConfig.redis.port }}"
+        - name: DB_DSN
+          value: "host={{ .Values.commonConfig.database.host }} port={{ .Values.commonConfig.database.port }} user={{ .Values.commonConfig.database.username }} password={{ .Values.commonConfig.database.password }} dbname={{ .Values.vloSearchService.config.database.name }} sslmode=disable"
+        resources:
+          {{- toYaml .Values.vloSearchService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.vloSearchService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.vloSearchService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO Spam Evaluator Service Deployment
+{{- if .Values.vloSpamEvaluatorService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloSpamEvaluatorService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloSpamEvaluatorService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloSpamEvaluatorService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloSpamEvaluatorService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloSpamEvaluatorService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloSpamEvaluatorService.image.repository }}:{{ .Values.vloSpamEvaluatorService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloSpamEvaluatorService.service.targetPort }}
+          protocol: TCP
+        env:
+        - name: PORT
+          value: {{ .Values.vloSpamEvaluatorService.config.port | quote }}
+        - name: DB_DSN
+          value: "host={{ .Values.commonConfig.database.host }} port={{ .Values.commonConfig.database.port }} user={{ .Values.commonConfig.database.username }} password={{ .Values.commonConfig.database.password }} dbname={{ .Values.vloSpamEvaluatorService.config.database.name }} sslmode=disable"
+        resources:
+          {{- toYaml .Values.vloSpamEvaluatorService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.vloSpamEvaluatorService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.vloSpamEvaluatorService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }}
+---
+# VLO CDC Service Deployment
+{{- if .Values.vloCdcService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vloCdcService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloCdcService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.vloCdcService.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.vloCdcService.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: {{ .Values.vloCdcService.name }}
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.vloCdcService.image.repository }}:{{ .Values.vloCdcService.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.vloCdcService.service.targetPort }}
+          protocol: TCP
+        env:
+        {{- include "vlo-services.springEnv" (dict "serverPort" .Values.vloCdcService.config.serverPort "database" .Values.vloCdcService.config.database "Values" .Values) | nindent 8 }}
+        {{- include "vlo-services.kafkaEnv" . | nindent 8 }}
+        - name: SPRING_DATA_REDIS_HOST
+          value: {{ .Values.commonConfig.redis.host | quote }}
+        - name: SPRING_DATA_REDIS_PORT
+          value: {{ .Values.commonConfig.redis.port | quote }}
+        - name: SPRING_DATA_REDIS_DATABASE
+          value: {{ .Values.vloCdcService.config.redis.database | quote }}
+        - name: SPRING_DATA_REDIS_TIMEOUT
+          value: {{ .Values.vloCdcService.config.redis.timeout | quote }}
+        - name: SPRING_DATA_REDIS_LETTUCE_POOL_MAX-ACTIVE
+          value: {{ .Values.vloCdcService.config.redis.lettuce.pool.maxActive | quote }}
+        - name: SPRING_DATA_REDIS_LETTUCE_POOL_MAX-IDLE
+          value: {{ .Values.vloCdcService.config.redis.lettuce.pool.maxIdle | quote }}
+        - name: SPRING_DATA_REDIS_LETTUCE_POOL_MIN-IDLE
+          value: {{ .Values.vloCdcService.config.redis.lettuce.pool.minIdle | quote }}
+        - name: SPRING_DATA_REDIS_LETTUCE_POOL_MAX-WAIT
+          value: {{ .Values.vloCdcService.config.redis.lettuce.pool.maxWait | quote }}
+        - name: SPRING_DATA_REDIS_STACK_ENABLED
+          value: {{ .Values.vloCdcService.config.redis.stack.enabled | quote }}
+        - name: SPRING_DATA_REDIS_STACK_SEARCH_INDEX-PREFIX
+          value: {{ .Values.vloCdcService.config.redis.stack.search.indexPrefix | quote }}
+        - name: SPRING_DATA_REDIS_STACK_SEARCH_AUTO-CREATE-INDEXES
+          value: {{ .Values.vloCdcService.config.redis.stack.search.autoCreateIndexes | quote }}
+        - name: KAFKA_TOPIC_ACTION-LOG
+          value: {{ .Values.vloCdcService.config.kafka.topicActionLog | quote }}
+        - name: KAFKA_CONSUMER_GROUP-ID
+          value: {{ .Values.vloCdcService.config.kafka.consumer.groupId | quote }}
+        - name: KAFKA_CONSUMER_AUTO-OFFSET-RESET
+          value: {{ .Values.vloCdcService.config.kafka.consumer.autoOffsetReset | quote }}
+        - name: KAFKA_CONSUMER_ENABLE-AUTO-COMMIT
+          value: {{ .Values.vloCdcService.config.kafka.consumer.enableAutoCommit | quote }}
+        - name: KAFKA_CONSUMER_KEY-DESERIALIZER
+          value: {{ .Values.vloCdcService.config.kafka.consumer.keyDeserializer | quote }}
+        - name: KAFKA_CONSUMER_VALUE-DESERIALIZER
+          value: {{ .Values.vloCdcService.config.kafka.consumer.valueDeserializer | quote }}
+        - name: KAFKA_CDC_TOPICS_PHONE-NUMBER
+          value: {{ .Values.vloCdcService.config.kafka.cdc.topics.phoneNumber | quote }}
+        - name: KAFKA_CDC_TOPICS_NAMES
+          value: {{ .Values.vloCdcService.config.kafka.cdc.topics.names | quote }}
+        resources:
+          {{- toYaml .Values.vloCdcService.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloCdcService.service.targetPort }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.vloCdcService.service.targetPort }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+{{- end }} 

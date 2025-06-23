@@ -1,0 +1,342 @@
+# Global configuration
+global:
+  imageRegistry: nexus.osdev.cloud/repository/docker_registry
+  pullPolicy: Always
+  namespace: vlo
+
+# Common configuration
+commonConfig:
+  database:
+    host: 192.168.24.101
+    port: 5432
+    username: postgres
+    password: Haha123
+  
+  kafka:
+    bootstrapServers: 192.168.24.101:9092
+    retries: 3
+    batchSize: 16384
+    bufferMemory: 33554432
+    keySerializer: org.apache.kafka.common.serialization.StringSerializer
+    valueSerializer: org.apache.kafka.common.serialization.StringSerializer
+  
+  redis:
+    host: 192.168.24.101
+    port: 6379
+    timeout: 2000
+    lettuce:
+      pool:
+        maxActive: 8
+        maxIdle: 8
+        minIdle: 0
+    ttl: 15
+  
+  rabbitmq:
+    host: 192.168.24.101
+    port: 5672
+    username: admin
+    password: admin
+  
+  minio:
+    url: http://192.168.24.101:9000
+    accessKey: 600cMQlpE1fE98Ffrzik
+    secretKey: Adt3yLmaSgww76PCUVit1tIwKXRhfsMl8ct3sjGS
+    bucketName: truecaller
+  
+  services:
+    scoreUrl: http://192.168.24.101:8603
+    otpUrl: http://192.168.24.101:8601
+    oryUrl: https://api6-vlo.osdev.cloud
+    oryPrivateUrl: http://192.168.24.101:4434
+  
+  security:
+    publicPaths: "/actuator/**,/v3/api-docs/**,/swagger-ui/**,/.well-known/jwks.json"
+    encryptionKey: "K9x#mP2$vL5nQ8@jR4tY7*wF3hD6cB1"
+  
+  management:
+    endpoints:
+      exposure: "health,metrics,prometheus"
+    health:
+      showDetails: always
+    prometheus:
+      access: unrestricted
+
+# VLO CMS Service
+vloCmsService:
+  enabled: true
+  name: vlo-cms-svc
+  image:
+    repository: vlo-cms-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30604
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    serverPort: 8080
+    contextPath: /cms
+    database:
+      name: vlo_cms
+    kafka:
+      topicLog: log
+      topicMail: mail
+    email:
+      useKafka: true
+
+# VLO Contact Service
+vloContactService:
+  enabled: true
+  name: vlo-contact-svc
+  image:
+    repository: vlo-contact-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30607
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    serverPort: 8080
+    contextPath: /contacts
+    database:
+      name: vlo_contact
+    cache:
+      type: redis
+    file:
+      endpoint: /v1/file
+    kafka:
+      topicActionLog: log.action-log.write
+
+# VLO Hit Rate Service
+vloHitRateService:
+  enabled: true
+  name: vlo-hit-rate-svc
+  image:
+    repository: vlo-hit-rate-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30608
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    serverPort: 8080
+    database:
+      name: true_user
+    security:
+      unsecurePaths: "/internal/**,/v1/**,/swagger-ui/**,/actuator/**"
+      authorizationUrl: "http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth"
+    ory:
+      url: http://192.168.22.105:4433
+      privateUrl: http://192.168.22.105:4434
+      jwtSecret: "123"
+    kafka:
+      topicActionLog: True-Action-Log
+
+# VLO Logging Service
+vloLoggingService:
+  enabled: true
+  name: vlo-logging-svc
+  image:
+    repository: vlo-logging-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30605
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    serverPort: 8080
+    database:
+      name: vlo_logging
+    kafka:
+      topicActionLog: log.action-log.write
+      groupLogGroup: log-action-group
+
+# VLO Search Service
+vloSearchService:
+  enabled: true
+  name: vlo-search-svc
+  image:
+    repository: vlo-search-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30606
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    port: 8080
+    database:
+      name: vlo_contact
+
+# VLO Spam Evaluator Service
+vloSpamEvaluatorService:
+  enabled: true
+  name: vlo-spam-evaluator-svc
+  image:
+    repository: vlo-spam-evaluator-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30609
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    port: 8080
+    database:
+      name: vlo_spam_evaluator
+
+# VLO CDC Service
+vloCdcService:
+  enabled: true
+  name: vlo-cdc-svc
+  image:
+    repository: vlo-cdc-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    serverPort: 8080
+    database:
+      name: vlo_contact
+    redis:
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          maxActive: 10
+          maxIdle: 10
+          minIdle: 1
+          maxWait: -1ms
+      stack:
+        enabled: true
+        search:
+          indexPrefix: "idx:"
+          autoCreateIndexes: true
+    kafka:
+      topicActionLog: True-Action-Log
+      consumer:
+        groupId: cdc-consumer-group
+        autoOffsetReset: earliest
+        enableAutoCommit: false
+        keyDeserializer: org.apache.kafka.common.serialization.StringDeserializer
+        valueDeserializer: org.apache.kafka.common.serialization.StringDeserializer
+      cdc:
+        topics:
+          phoneNumber: vlo_contact.public.phone_number
+          names: vlo_contact.public.names
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+  hosts:
+    - host: vlo-services.local
+  tls: []
+
+# Commented out services (can be enabled later)
+vloOtpService:
+  enabled: false
+  name: vlo-otp-svc
+  image:
+    repository: vlo-otp-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30601
+
+vloScoreService:
+  enabled: false
+  name: vlo-score-svc
+  image:
+    repository: vlo-score-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30603
+
+vloUserService:
+  enabled: false
+  name: vlo-user-svc
+  image:
+    repository: vlo-user-svc
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+    nodePort: 30602 

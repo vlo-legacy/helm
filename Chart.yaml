@@ -1,0 +1,12 @@
+apiVersion: v2
+name: vlo-services
+description: A Helm chart for VLO microservices
+type: application
+version: 0.1.0
+appVersion: "latest"
+maintainers:
+  - name: VLO Team
+keywords:
+  - vlo
+  - microservices
+  - vlo

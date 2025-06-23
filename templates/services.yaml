@@ -1,0 +1,160 @@
+# VLO CMS Service
+{{- if .Values.vloCmsService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloCmsService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloCmsService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloCmsService.service.type }}
+  ports:
+  - port: {{ .Values.vloCmsService.service.port }}
+    targetPort: {{ .Values.vloCmsService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloCmsService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloCmsService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloCmsService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO Contact Service
+{{- if .Values.vloContactService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloContactService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloContactService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloContactService.service.type }}
+  ports:
+  - port: {{ .Values.vloContactService.service.port }}
+    targetPort: {{ .Values.vloContactService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloContactService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloContactService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloContactService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO Hit Rate Service
+{{- if .Values.vloHitRateService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloHitRateService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloHitRateService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloHitRateService.service.type }}
+  ports:
+  - port: {{ .Values.vloHitRateService.service.port }}
+    targetPort: {{ .Values.vloHitRateService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloHitRateService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloHitRateService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloHitRateService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO Logging Service
+{{- if .Values.vloLoggingService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloLoggingService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloLoggingService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloLoggingService.service.type }}
+  ports:
+  - port: {{ .Values.vloLoggingService.service.port }}
+    targetPort: {{ .Values.vloLoggingService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloLoggingService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloLoggingService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloLoggingService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO Search Service
+{{- if .Values.vloSearchService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloSearchService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloSearchService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloSearchService.service.type }}
+  ports:
+  - port: {{ .Values.vloSearchService.service.port }}
+    targetPort: {{ .Values.vloSearchService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloSearchService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloSearchService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloSearchService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO Spam Evaluator Service
+{{- if .Values.vloSpamEvaluatorService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloSpamEvaluatorService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloSpamEvaluatorService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloSpamEvaluatorService.service.type }}
+  ports:
+  - port: {{ .Values.vloSpamEvaluatorService.service.port }}
+    targetPort: {{ .Values.vloSpamEvaluatorService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloSpamEvaluatorService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloSpamEvaluatorService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloSpamEvaluatorService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+---
+# VLO CDC Service
+{{- if .Values.vloCdcService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.vloCdcService.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.serviceLabels" (dict "serviceName" .Values.vloCdcService.name "root" . "Chart" .Chart "Release" .Release) | nindent 4 }}
+spec:
+  type: {{ .Values.vloCdcService.service.type }}
+  ports:
+  - port: {{ .Values.vloCdcService.service.port }}
+    targetPort: {{ .Values.vloCdcService.service.targetPort }}
+    protocol: TCP
+    {{- if eq .Values.vloCdcService.service.type "NodePort" }}
+    nodePort: {{ .Values.vloCdcService.service.nodePort }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.vloCdcService.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }} 

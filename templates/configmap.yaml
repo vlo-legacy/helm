@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vlo-common-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.labels" . | nindent 4 }}
+data:
+  # Database configuration
+  database.host: {{ .Values.commonConfig.database.host | quote }}
+  database.port: {{ .Values.commonConfig.database.port | quote }}
+  database.username: {{ .Values.commonConfig.database.username | quote }}
+  
+  # Kafka configuration
+  kafka.bootstrapServers: {{ .Values.commonConfig.kafka.bootstrapServers | quote }}
+  kafka.retries: {{ .Values.commonConfig.kafka.retries | quote }}
+  kafka.batchSize: {{ .Values.commonConfig.kafka.batchSize | quote }}
+  kafka.bufferMemory: {{ .Values.commonConfig.kafka.bufferMemory | quote }}
+  
+  # Redis configuration
+  redis.host: {{ .Values.commonConfig.redis.host | quote }}
+  redis.port: {{ .Values.commonConfig.redis.port | quote }}
+  redis.timeout: {{ .Values.commonConfig.redis.timeout | quote }}
+  
+  # RabbitMQ configuration
+  rabbitmq.host: {{ .Values.commonConfig.rabbitmq.host | quote }}
+  rabbitmq.port: {{ .Values.commonConfig.rabbitmq.port | quote }}
+  rabbitmq.username: {{ .Values.commonConfig.rabbitmq.username | quote }}
+  
+  # MinIO configuration
+  minio.url: {{ .Values.commonConfig.minio.url | quote }}
+  minio.bucketName: {{ .Values.commonConfig.minio.bucketName | quote }}
+  
+  # Service URLs
+  services.scoreUrl: {{ .Values.commonConfig.services.scoreUrl | quote }}
+  services.otpUrl: {{ .Values.commonConfig.services.otpUrl | quote }}
+  services.oryUrl: {{ .Values.commonConfig.services.oryUrl | quote }}
+  services.oryPrivateUrl: {{ .Values.commonConfig.services.oryPrivateUrl | quote }}
+  
+  # Security and Management
+  security.publicPaths: {{ .Values.commonConfig.security.publicPaths | quote }}
+  management.endpoints.exposure: {{ .Values.commonConfig.management.endpoints.exposure | quote }}
+  management.health.showDetails: {{ .Values.commonConfig.management.health.showDetails | quote }}
+  management.prometheus.access: {{ .Values.commonConfig.management.prometheus.access | quote }} 

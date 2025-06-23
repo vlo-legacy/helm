@@ -1,0 +1,96 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vlo-services-ingress
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vlo-services.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tls }}
+  tls:
+    {{- range .Values.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+        {{- if $.Values.vloCmsService.enabled }}
+        - path: /cms
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloCmsService.name }}
+              port:
+                number: {{ $.Values.vloCmsService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloContactService.enabled }}
+        - path: /contacts
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloContactService.name }}
+              port:
+                number: {{ $.Values.vloContactService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloHitRateService.enabled }}
+        - path: /hit-rate
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloHitRateService.name }}
+              port:
+                number: {{ $.Values.vloHitRateService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloLoggingService.enabled }}
+        - path: /logging
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloLoggingService.name }}
+              port:
+                number: {{ $.Values.vloLoggingService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloSearchService.enabled }}
+        - path: /search
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloSearchService.name }}
+              port:
+                number: {{ $.Values.vloSearchService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloSpamEvaluatorService.enabled }}
+        - path: /spam-evaluator
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloSpamEvaluatorService.name }}
+              port:
+                number: {{ $.Values.vloSpamEvaluatorService.service.port }}
+        {{- end }}
+        {{- if $.Values.vloCdcService.enabled }}
+        - path: /cdc
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $.Values.vloCdcService.name }}
+              port:
+                number: {{ $.Values.vloCdcService.service.port }}
+        {{- end }}
+    {{- end }}
+{{- end }} 
